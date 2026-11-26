@@ -1,0 +1,122 @@
+[
+  {
+    "id": "cmp-01",
+    "input": "We were charged twice on our Team Pro invoice #88412 this morning ($298 instead of $149). Receipt link: https://billing.acmeapp.io/invoices/88412 — please refund the duplicate charge immediately.",
+    "expected": {
+      "category": "billing",
+      "severity": "high",
+      "requires_escalation": true,
+      "referenced_urls": ["https://billing.acmeapp.io/invoices/88412"]
+    }
+  },
+  {
+    "id": "cmp-02",
+    "input": "URGENT security issue: our workspace API token is leaked in the browser console logs whenever someone opens https://app.acmeapp.io/settings/webhooks — any viewer can copy the admin secret!",
+    "expected": {
+      "category": "security",
+      "severity": "critical",
+      "requires_escalation": true,
+      "referenced_urls": ["https://app.acmeapp.io/settings/webhooks"]
+    }
+  },
+  {
+    "id": "cmp-03",
+    "input": "The Windows desktop app crashes immediately whenever I drag a PDF larger than 5MB into the attachment box. I reinstalled twice and it still happens.",
+    "expected": {
+      "category": "bug",
+      "severity": "high",
+      "requires_escalation": false,
+      "referenced_urls": []
+    }
+  },
+  {
+    "id": "cmp-04",
+    "input": "After enabling hardware 2FA yesterday, I am completely locked out of my admin account and cannot log in even with backup codes.",
+    "expected": {
+      "category": "account",
+      "severity": "high",
+      "requires_escalation": true,
+      "referenced_urls": []
+    }
+  },
+  {
+    "id": "cmp-05",
+    "input": "Dashboard analytics charts take over 18 seconds to load since yesterday's release, causing browser tab CPU spikes and slow filtering.",
+    "expected": {
+      "category": "performance",
+      "severity": "medium",
+      "requires_escalation": false,
+      "referenced_urls": []
+    }
+  },
+  {
+    "id": "cmp-06",
+    "input": "Would love a dark mode schedule option and the ability to export to CSV directly from the weekly summary view. Keep up the great work!",
+    "expected": {
+      "category": "feature_request",
+      "severity": "low",
+      "requires_escalation": false,
+      "referenced_urls": []
+    }
+  },
+  {
+    "id": "cmp-07",
+    "input": "Production down for all users in eu-west! Our CI pipelines are failing with 503 outage errors and status page https://status.acmeapp.io/incidents/409 still says operational.",
+    "expected": {
+      "category": "bug",
+      "severity": "critical",
+      "requires_escalation": true,
+      "referenced_urls": ["https://status.acmeapp.io/incidents/409"]
+    }
+  },
+  {
+    "id": "cmp-08",
+    "input": "I found a stored XSS vulnerability in the comment markdown renderer. Proof of concept is documented at https://sec-reports.example.org/poc-991 and allows unauthorized session hijacking.",
+    "expected": {
+      "category": "security",
+      "severity": "critical",
+      "requires_escalation": true,
+      "referenced_urls": ["https://sec-reports.example.org/poc-991"]
+    }
+  },
+  {
+    "id": "cmp-09",
+    "input": "Can you update our company VAT number on next month's billing invoice? No rush, just before renewal on the 1st.",
+    "expected": {
+      "category": "billing",
+      "severity": "medium",
+      "requires_escalation": false,
+      "referenced_urls": []
+    }
+  },
+  {
+    "id": "cmp-10",
+    "input": "Our SSO password reset emails arrive 20 minutes late, though users can still sign in using the direct link at https://app.acmeapp.io/login.",
+    "expected": {
+      "category": "account",
+      "severity": "medium",
+      "requires_escalation": false,
+      "referenced_urls": ["https://app.acmeapp.io/login"]
+    }
+  },
+  {
+    "id": "cmp-11",
+    "input": "Search API latency jumped from 120ms to 4.5s and intermittent timeout errors appear on https://app.acmeapp.io/search?q=audit.",
+    "expected": {
+      "category": "performance",
+      "severity": "medium",
+      "requires_escalation": false,
+      "referenced_urls": ["https://app.acmeapp.io/search?q=audit"]
+    }
+  },
+  {
+    "id": "cmp-12",
+    "input": "Please add keyboard shortcuts for archiving notifications — it would save our triage team a lot of clicks.",
+    "expected": {
+      "category": "feature_request",
+      "severity": "low",
+      "requires_escalation": false,
+      "referenced_urls": []
+    }
+  }
+]

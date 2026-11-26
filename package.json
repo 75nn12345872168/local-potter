@@ -1,0 +1,21 @@
+{
+  "name": "local-potter",
+  "version": "1.0.0",
+  "description": "100% local, zero-cost ($0.00) Automated Prompt Optimization Studio inspired by PromptPotter",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "prompt-optimization",
+    "llm",
+    "evaluation",
+    "sqlite",
+    "local-first"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalPotter — Zero-Cost Prompt Optimization Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">LP</div>
+        <div>
+          <div class="brand-name">LocalPotter</div>
+          <div class="brand-sub" data-i18n="brandSub">$0.00 Prompt Studio</div>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="btn-new-campaign" class="btn btn-primary btn-block" data-i18n="newCampaign">+ New Campaign</button>
+        <button id="btn-compare" class="btn btn-secondary btn-block" data-i18n="compare">Compare</button>
+      </div>
+
+      <div class="sidebar-section-label" data-i18n="campaignsHeading">CAMPAIGNS</div>
+      <div id="campaign-list" class="campaign-list">
+        <div class="empty-hint" data-i18n="emptyCampaigns">No campaigns yet. Click + New Campaign to begin.</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-providers" id="sidebar-providers" dir="ltr">Detecting providers...</div>
+        <div class="footer-stat">
+          <span data-i18n="activeEngine">Active Engine</span>
+          <strong id="sidebar-engine" dir="ltr">Detecting...</strong>
+        </div>
+        <div class="footer-stat">
+          <span data-i18n="cacheEntries">Cache Entries</span>
+          <strong id="sidebar-cache-entries" dir="ltr">0</strong>
+        </div>
+        <div class="footer-stat">
+          <span data-i18n="totalSpend">Total Spend</span>
+          <strong class="text-green" dir="ltr">$0.00</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <!-- Top Status Bar -->
+      <header class="status-bar">
+        <div class="status-item">
+          <span class="status-label" data-i18n="statusState">STATE</span>
+          <span id="status-state" class="pill pill-idle">IDLE</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label" data-i18n="statusEngine">OPTIMIZER ENGINE</span>
+          <span id="status-engine" class="status-val" dir="ltr">—</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label" data-i18n="statusSpend">SPEND / CACHE</span>
+          <span id="status-spend" class="status-val text-green" dir="ltr">$0.00 · 0% hit</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label" data-i18n="statusRounds">ROUNDS</span>
+          <span id="status-rounds" class="status-val" dir="ltr">0 / 0</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label" data-i18n="statusCandidates">CANDIDATES</span>
+          <span id="status-candidates" class="status-val" dir="ltr">0</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label" data-i18n="statusLeader">LEADER</span>
+          <span id="status-leader" class="pill pill-leader" dir="ltr">—</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label" data-i18n="statusLift">LIFT VS ORIGIN</span>
+          <span id="status-lift" class="status-val" dir="ltr">Train — · OOS —</span>
+        </div>
+        <div class="header-right-controls">
+          <button type="button" id="btn-byok" class="btn btn-secondary btn-sm byok-trigger">
+            <span data-i18n="byokBtn">API Keys (BYOK)</span>
+            <span id="byok-status-badge" class="pill pill-neutral" data-i18n="freePool">Free Pool</span>
+          </button>
+          <div class="lang-switcher" role="group" aria-label="UI Language" dir="ltr">
+            <button type="button" class="lang-btn" data-ui-lang="ar">AR</button>
+            <span class="lang-sep">|</span>
+            <button type="button" class="lang-btn active" data-ui-lang="en">EN</button>
+            <span class="lang-sep">|</span>
+            <button type="button" class="lang-btn" data-ui-lang="fr">FR</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Tabs Navigation -->
+      <nav class="tab-bar">
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="pipeline" data-i18n="tabPipeline">Pipeline / Run</button>
+          <button class="tab-btn" data-tab="dashboard" data-i18n="tabDashboard">Dashboard</button>
+          <button class="tab-btn" data-tab="records" data-i18n="tabRecords">Records</button>
+          <button class="tab-btn" data-tab="export" data-i18n="tabExport">Export Leader</button>
+        </div>
+        <div class="campaign-header-actions" id="campaign-controls" style="display:none;">
+          <button id="btn-step-round" class="btn btn-secondary btn-sm" data-i18n="stepRound">Step 1 Round</button>
+          <button id="btn-run-all" class="btn btn-primary btn-sm" data-i18n="runOptimization">Run Optimization</button>
+          <button id="btn-stop-run" class="btn btn-danger btn-sm" style="display:none;" data-i18n="stop">Stop</button>
+          <button id="btn-delete-campaign" class="btn btn-ghost btn-sm" data-i18n="deleteBtn">Delete</button>
+        </div>
+      </nav>
+
+      <!-- Workspace Body -->
+      <main class="workspace">
+        <!-- Empty Welcome State -->
+        <section id="empty-state" class="welcome-card">
+          <h1 data-i18n="welcomeTitle">Automated Prompt Optimization — 100% Local &amp; $0.00</h1>
+          <p data-i18n="welcomeDesc">
+            Upload a labeled JSON/CSV dataset or run Open-Text Rubric mode, split deterministically into 70% Train and
+            30% Holdout (OOS), and iteratively evolve your prompt with SQLite caching.
+          </p>
+          <div class="welcome-actions">
+            <button id="btn-quick-sample" class="btn btn-primary" data-i18n="quickStartSample">Quick Start with Sample Complaints (12 rows)</button>
+            <button id="btn-welcome-new" class="btn btn-secondary" data-i18n="createCustomCampaign">Create Custom Campaign</button>
+          </div>
+          <div class="provider-strip" id="provider-strip" dir="ltr"></div>
+        </section>
+
+        <!-- TAB 1: Pipeline / Run -->
+        <section id="tab-pipeline" class="tab-panel" style="display:none;">
+          <div id="campaign-error-banner" class="alert-banner" style="display:none;"></div>
+          <div id="live-progress-banner" class="progress-banner" style="display:none;">
+            <div class="progress-banner-top">
+              <span id="live-progress-text">Evaluating...</span>
+              <strong id="live-progress-pct">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="live-progress-fill" class="progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- Visual Pipeline Flow -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 id="pipeline-campaign-title" dir="auto">Campaign Pipeline</h2>
+                <p id="pipeline-campaign-desc" class="muted" dir="auto"></p>
+              </div>
+              <div class="split-badges">
+                <span class="pill pill-mode" id="badge-eval-mode">JSON Gates</span>
+                <span class="pill pill-neutral" id="badge-rubric-lock" style="display:none;">Rubric Unlocked</span>
+                <span class="pill pill-train" id="badge-train-count" dir="ltr">Train: 0 (70%)</span>
+                <span class="pill pill-holdout" id="badge-holdout-count" dir="ltr">Holdout OOS: 0 (30%)</span>
+              </div>
+            </div>
+
+            <div class="flow-diagram">
+              <div class="flow-node">
+                <div class="flow-node-title" data-i18n="inputDataset">INPUT DATASET</div>
+                <div class="flow-node-main" id="flow-input-stat">0 records</div>
+                <div class="flow-node-sub" data-i18n="splitNote">Strict 70/30 Train / OOS split · Zero Holdout leakage</div>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-node flow-node-accent">
+                <div class="flow-node-title" data-i18n="promptModel">PROMPT / MODEL</div>
+                <div class="flow-node-main" id="flow-model-stat" dir="ltr">Origin</div>
+                <div class="flow-node-sub" id="flow-prompt-preview" dir="auto">Loading prompt...</div>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-node">
+                <div class="flow-node-title" id="flow-eval-title" data-i18n="deterministicGatesOutput">DETERMINISTIC GATES &amp; OUTPUT</div>
+                <div class="flow-node-main" id="flow-output-stat" dir="auto">Pending</div>
+                <div class="flow-node-sub" id="flow-eval-sub">valid_json · schema_match · no_hallucinated_urls · exact/regex</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Round 0 Rubric Calibration Card (Open-Text Rubric mode only, before Round 1 locks it) -->
+          <div id="rubric-calibration-card" class="card calibration-card" style="display:none;">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="calibrateTitle">Calibrate Rubric Criteria (Unlocked before Round 1)</h3>
+                <p class="muted" data-i18n="calibrateDesc">Inspect Round 0 judge reasons in Records, refine binary checks below, then save before clicking Run Optimization (Round 1 freezes the rubric).</p>
+              </div>
+              <button id="btn-save-rubric" class="btn btn-primary btn-sm" data-i18n="saveCalibratedRubric">Save Calibrated Rubric</button>
+            </div>
+            <textarea id="calibration-rubric-text" dir="auto" rows="4" placeholder="1 binary Pass/Fail check per line"></textarea>
+            <div id="calibration-status" class="muted" style="margin-top:6px;"></div>
+          </div>
+
+          <!-- Hit Breakdown Card -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 data-i18n="leaderHitTrain">Leader Hit Breakdown (Train)</h3>
+                <span id="train-score-pill" class="pill pill-neutral" dir="ltr">—</span>
+              </div>
+              <div class="hit-bar" id="train-hit-bar"></div>
+              <div class="hit-legend">
+                <div class="hit-stat"><span class="dot dot-green"></span> <span data-i18n="alwaysHit">always hit</span> <strong id="train-always">0</strong></div>
+                <div class="hit-stat"><span class="dot dot-amber"></span> <span data-i18n="partlyHit">partly hit</span> <strong id="train-partly">0</strong></div>
+                <div class="hit-stat"><span class="dot dot-red"></span> <span data-i18n="neverHit">never hit</span> <strong id="train-never">0</strong></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 data-i18n="unseenHoldout">Unseen Holdout (OOS) Validation</h3>
+                <span id="holdout-score-pill" class="pill pill-neutral" dir="ltr">—</span>
+              </div>
+              <div class="hit-bar" id="holdout-hit-bar"></div>
+              <div class="hit-legend">
+                <div class="hit-stat"><span class="dot dot-green"></span> <span data-i18n="alwaysHit">always hit</span> <strong id="holdout-always">0</strong></div>
+                <div class="hit-stat"><span class="dot dot-amber"></span> <span data-i18n="partlyHit">partly hit</span> <strong id="holdout-partly">0</strong></div>
+                <div class="hit-stat"><span class="dot dot-red"></span> <span data-i18n="neverHit">never hit</span> <strong id="holdout-never">0</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Candidates & Rounds Timeline -->
+          <div class="card">
+            <div class="card-header">
+              <h3 data-i18n="roundsTitle">Optimization Rounds &amp; Candidates</h3>
+              <span class="muted" id="rounds-subtitle" data-i18n="roundsSubtitleEmpty">Click "Step 1 Round" or "Run Optimization" to begin</span>
+            </div>
+            <div id="rounds-container" class="rounds-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Dashboard -->
+        <section id="tab-dashboard" class="tab-panel" style="display:none;">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 data-i18n="roundLiftTitle">Round-by-Round Accuracy &amp; Lift</h3>
+                <span class="muted" data-i18n="trainVsHoldout">Train vs. Unseen Holdout (OOS)</span>
+              </div>
+              <div id="lift-chart" class="chart-container" dir="ltr"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 id="gate-card-title" data-i18n="gatePassTitle">Deterministic Gate Pass Rates (Leader)</h3>
+                <span id="gate-card-sub" class="muted" data-i18n="gatePassSub">Hard programmatic gates</span>
+              </div>
+              <div id="gate-bars" class="gate-bars"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 data-i18n="candidateLeaderboard">Candidate Leaderboard</h3>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="filterCandidate">Candidate</th>
+                    <th data-i18n="roundsLabel">Round</th>
+                    <th>Train Acc</th>
+                    <th>Train Lift</th>
+                    <th>Holdout (OOS)</th>
+                    <th>OOS Lift</th>
+                    <th>Hits (A / P / N)</th>
+                    <th>Rationale</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 data-i18n="optimizerNotes">Optimizer Notes &amp; Reflection Log</h3>
+            </div>
+            <div id="notes-log" class="notes-log"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Records -->
+        <section id="tab-records" class="tab-panel" style="display:none;">
+          <div class="card">
+            <div class="card-header records-toolbar">
+              <h3 data-i18n="recordsInspector">Evaluation Records Inspector</h3>
+              <div class="filter-row">
+                <label>
+                  <span data-i18n="filterCandidate">Candidate</span>
+                  <select id="filter-candidate"></select>
+                </label>
+                <label>
+                  <span data-i18n="filterSplit">Split</span>
+                  <select id="filter-split">
+                    <option value="all" data-i18n="allSplits">All Splits</option>
+                    <option value="train" data-i18n="trainSplitOpt">Train (70%)</option>
+                    <option value="holdout" data-i18n="holdoutSplitOpt">Holdout OOS (30%)</option>
+                  </select>
+                </label>
+                <label>
+                  <span data-i18n="filterStatus">Status</span>
+                  <select id="filter-status">
+                    <option value="all" data-i18n="allStatuses">All Statuses</option>
+                    <option value="never hit" data-i18n="neverHit">never hit</option>
+                    <option value="partly hit" data-i18n="partlyHit">partly hit</option>
+                    <option value="always hit" data-i18n="alwaysHit">always hit</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div id="records-list" class="records-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Export Leader -->
+        <section id="tab-export" class="tab-panel" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3><span data-i18n="winningLeaderPrompt">Winning Leader Prompt</span> <span id="export-leader-badge" class="pill pill-leader" dir="ltr"></span></h3>
+                <span id="export-lift-summary" class="muted" dir="ltr"></span>
+              </div>
+              <div class="snippet-tabs">
+                <button class="btn btn-secondary btn-sm active" data-export-view="diff" data-i18n="visualDiff">Visual Diff</button>
+                <button class="btn btn-secondary btn-sm" data-export-view="side-by-side" data-i18n="sideBySide">Side-by-Side</button>
+                <button id="btn-copy-prompt" class="btn btn-primary btn-sm" data-i18n="copyPrompt">Copy Prompt</button>
+              </div>
+            </div>
+
+            <div id="export-diff-view">
+              <div class="diff-legend">
+                <span class="diff-chip fail" data-i18n="removedFromOrigin">− Removed from Origin</span>
+                <span class="diff-chip ok" data-i18n="addedInLeader">+ Added in Leader</span>
+              </div>
+              <div id="export-visual-diff" class="diff-view" dir="auto"></div>
+            </div>
+
+            <div id="export-side-view" class="grid-2" style="display:none;">
+              <div>
+                <div class="io-label" data-i18n="originBaselinePrompt">Origin Baseline Prompt</div>
+                <pre id="export-origin-text" class="code-box muted-box" dir="auto"></pre>
+              </div>
+              <div>
+                <div class="io-label" data-i18n="winningLeaderPrompt">Winning Leader Prompt</div>
+                <pre id="export-leader-text" class="code-box" dir="auto"></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="dropIntoCode">Drop Into Code</h3>
+                <span id="export-provider-badge" class="pill pill-provider" dir="ltr" style="margin-top:4px;"></span>
+              </div>
+              <div class="snippet-tabs">
+                <button class="btn btn-secondary btn-sm active" data-snippet="javascript">JavaScript (ESM)</button>
+                <button class="btn btn-secondary btn-sm" data-snippet="python">Python</button>
+                <button class="btn btn-secondary btn-sm" data-snippet="json">JSON Config</button>
+                <button id="btn-copy-snippet" class="btn btn-primary btn-sm" data-i18n="copySnippet">Copy Snippet</button>
+              </div>
+            </div>
+            <pre id="export-snippet-code" class="code-box" dir="ltr"></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- New Campaign Modal -->
+  <div id="modal-new" class="modal-backdrop" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 data-i18n="newCampaignTitle">New Optimization Campaign</h2>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-new">✕</button>
+      </div>
+      <form id="form-new-campaign" class="modal-body" novalidate>
+        <div>
+          <div class="io-label" data-i18n="evaluationMode">Evaluation Mode</div>
+          <div class="mode-toggle" role="tablist">
+            <button type="button" class="mode-opt active" data-eval-mode="structured_json">
+              <strong data-i18n="modeJsonTitle">Structured JSON</strong>
+              <span data-i18n="modeJsonSub">Deterministic gates (JSON, schema, URLs)</span>
+            </button>
+            <button type="button" class="mode-opt" data-eval-mode="rubric_judge">
+              <strong data-i18n="modeRubricTitle">Open-Text Rubric (LLM Judge)</strong>
+              <span data-i18n="modeRubricSub">Goal → Frozen binary checks, zero JSON friction</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <label>
+            <span data-i18n="campaignName">Campaign Name</span>
+            <input type="text" id="input-name" dir="auto" required placeholder="e.g. Support Complaint JSON Triage" />
+          </label>
+          <label>
+            <span data-i18n="llmEngine">LLM Engine ($0.00)</span>
+            <select id="input-provider" dir="ltr">
+              <option value="auto">Auto Failover (Groq → Gemini → OpenRouter → Ollama)</option>
+              <option value="groq">Groq (Free Tier — Fastest)</option>
+              <option value="gemini">Google Gemini (Free Tier)</option>
+              <option value="openrouter">OpenRouter (:free only)</option>
+              <option value="ollama">Local Ollama (Offline)</option>
+              <option value="simulator">Local Dry-Run Simulator (No Key)</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="promptLanguage">Prompt Language</span>
+            <select id="input-target-language">
+              <option value="auto" data-i18n="langAuto">Auto-detect</option>
+              <option value="ar" data-i18n="langAr">العربية (AR)</option>
+              <option value="en" data-i18n="langEn">English (EN)</option>
+              <option value="fr" data-i18n="langFr">Français (FR)</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          <span data-i18n="originPromptLabel">Origin Prompt (Baseline)</span>
+          <textarea id="input-origin-prompt" dir="auto" rows="3" required placeholder="Enter your starting system prompt..."></textarea>
+        </label>
+
+        <!-- Open-Text Rubric Mode Section -->
+        <div id="rubric-mode-section" style="display:none;">
+          <div class="goal-box">
+            <label>
+              <span data-i18n="campaignGoalLabel">Campaign Goal (independent of the prompt to prevent goal drift)</span>
+              <textarea id="input-campaign-goal" dir="auto" rows="2" placeholder="e.g. Audit Node.js API handlers for security flaws with concrete fixes and no filler..."></textarea>
+            </label>
+            <div class="goal-actions">
+              <button type="button" id="btn-smart-setup" class="btn btn-primary btn-sm" data-i18n="smartSetupBtn">✦ Smart Setup from Goal (Rubric + 6 Cases)</button>
+              <span id="smart-setup-status" class="muted"></span>
+            </div>
+          </div>
+
+          <label>
+            <span data-i18n="rubricCriteriaLabel">Binary Rubric Criteria (1 concise Pass/Fail check per line — editable until Round 1)</span>
+            <textarea id="input-rubric-criteria" dir="auto" rows="4" placeholder="Identifies the concrete root cause from the input&#10;Provides specific actionable fix steps&#10;Stays concise without filler or fluff"></textarea>
+          </label>
+
+          <div class="dataset-header">
+            <span data-i18n="plainCasesLabel">Plain-Text Test Cases (zero JSON escaping — 70/30 Train/Holdout split)</span>
+            <div class="dataset-tools">
+              <button type="button" id="btn-add-case" class="btn btn-secondary btn-sm" data-i18n="addCase">+ Add Case</button>
+              <button type="button" id="btn-toggle-cases-json" class="btn btn-ghost btn-sm" data-i18n="jsonView">JSON View</button>
+            </div>
+          </div>
+          <div id="case-cards-list" class="case-cards-list"></div>
+          <textarea id="input-rubric-json" dir="ltr" rows="7" style="display:none;" placeholder='[{"id":"case-01","input":"..."}]'></textarea>
+        </div>
+
+        <div class="form-row-3">
+          <label>
+            <span data-i18n="roundsLabel">Rounds</span>
+            <input type="number" id="input-rounds" min="1" max="10" value="2" />
+          </label>
+          <label>
+            <span data-i18n="candidatesPerRoundLabel">Candidates / Round</span>
+            <input type="number" id="input-candidates" min="1" max="4" value="2" />
+          </label>
+          <label>
+            <span data-i18n="triesPerRecordLabel">Tries / Record</span>
+            <input type="number" id="input-tries" min="1" max="5" value="1" />
+          </label>
+        </div>
+
+        <!-- Structured JSON Mode Section -->
+        <div id="json-mode-section">
+          <label class="checkbox-row">
+            <input type="checkbox" id="input-normalize-text" checked />
+            <span data-i18n="normalizeTextLabel">Normalize Arabic &amp; French text (tashkeel, hamza, accents, digits)</span>
+          </label>
+          <div class="dataset-header">
+            <span data-i18n="labeledDatasetLabel">Labeled Dataset (JSON array or CSV of id, input, expected)</span>
+            <div class="dataset-tools">
+              <button type="button" id="btn-load-sample-modal" class="btn btn-secondary btn-sm" data-i18n="loadSampleComplaints">Load Sample Complaints</button>
+              <label class="btn btn-secondary btn-sm file-btn">
+                <span data-i18n="uploadJsonCsv">Upload JSON/CSV</span>
+                <input type="file" id="input-file" accept=".json,.jsonl,.csv,.txt" hidden />
+              </label>
+            </div>
+          </div>
+          <textarea id="input-dataset" dir="ltr" rows="8" placeholder='[{"id":"c-1","input":"...","expected":{...}}]'></textarea>
+        </div>
+
+        <div id="modal-new-error" class="alert-banner" style="display:none;"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-new" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="createCampaignBtn">Create Campaign (70/30 Split)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Compare Campaigns Modal -->
+  <div id="modal-compare" class="modal-backdrop" style="display:none;">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 data-i18n="compareTitle">Compare Campaigns</h2>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-compare">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Campaign</th>
+                <th>Engine</th>
+                <th>Progress</th>
+                <th>Origin (Train / OOS)</th>
+                <th>Leader (Train / OOS)</th>
+                <th>Lift vs Origin (Train / OOS)</th>
+                <th>Cache Hit %</th>
+                <th>Spend</th>
+              </tr>
+            </thead>
+            <tbody id="compare-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BYOK API Keys Modal (sessionStorage only) -->
+  <div id="modal-byok" class="modal-backdrop" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 data-i18n="byokModalTitle">API Keys — Bring Your Own Key (BYOK)</h2>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-byok">✕</button>
+      </div>
+      <form id="form-byok" class="modal-body">
+        <p class="muted" style="margin:0;" data-i18n="byokModalDesc">
+          Optional: enter your own free-tier keys. Stored ONLY in browser sessionStorage (cleared when tab closes), sent only via request headers, and NEVER saved to the server database.
+        </p>
+        <label>
+          <span data-i18n="byokGroqLabel">Groq API Key (optional)</span>
+          <input type="password" id="byok-groq" dir="ltr" autocomplete="off" placeholder="gsk_..." />
+        </label>
+        <label>
+          <span data-i18n="byokGeminiLabel">Google Gemini API Key (optional)</span>
+          <input type="password" id="byok-gemini" dir="ltr" autocomplete="off" placeholder="AIza..." />
+        </label>
+        <label>
+          <span data-i18n="byokOpenRouterLabel">OpenRouter API Key — :free models only (optional)</span>
+          <input type="password" id="byok-openrouter" dir="ltr" autocomplete="off" placeholder="sk-or-v1-..." />
+        </label>
+        <div id="byok-feedback" class="muted"></div>
+        <div class="modal-footer">
+          <button type="button" id="btn-byok-clear" class="btn btn-ghost" data-i18n="byokClear">Clear Keys</button>
+          <button type="submit" class="btn btn-primary" data-i18n="byokSave">Save to Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

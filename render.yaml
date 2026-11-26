@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: local-potter
+    runtime: node
+    plan: free
+    autoDeploy: true
+    buildCommand: npm install --omit=dev
+    startCommand: node src/server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_MODE
+        value: "1"
+      - key: WORKSPACE_SECRET
+        generateValue: true
+      - key: FREE_DAILY_RUNS_PER_WS
+        value: "5"
+      - key: FREE_DAILY_SETUPS_PER_WS
+        value: "10"
+      - key: FREE_DAILY_RUNS_PER_IP
+        value: "15"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
